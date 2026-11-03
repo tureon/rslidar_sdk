@@ -213,7 +213,8 @@ private:
 #ifdef ENABLE_IMU_DATA_PARSE
   ros::Publisher imu_pub_; 
 #endif
-  std::string frame_id_;
+  std::string lidar_frame_id_;
+  std::string imu_frame_id_;
   bool send_by_rows_;
 };
 
@@ -227,8 +228,11 @@ inline void DestinationPointCloudRos::init(const YAML::Node& config)
   if (dense_points)
     send_by_rows_ = false;
 
-  yamlRead<std::string>(config["ros"], 
-      "ros_frame_id", frame_id_, "rslidar");
+  yamlRead<std::string>(config["ros"], "ros_lidar_frame_id", lidar_frame_id_, "rslidar");
+
+#ifdef ENABLE_IMU_DATA_PARSE
+  yamlRead<std::string>(config["ros"], "ros_imu_frame_id", imu_frame_id_, "rslidar");
+#endif
 
   std::string ros_send_topic;
   yamlRead<std::string>(config["ros"], 
@@ -248,12 +252,12 @@ inline void DestinationPointCloudRos::init(const YAML::Node& config)
 
 inline void DestinationPointCloudRos::sendPointCloud(const LidarPointCloudMsg& msg)
 {
-  pub_.publish(toRosMsg(msg, frame_id_, send_by_rows_));
+  pub_.publish(toRosMsg(msg, lidar_frame_id_, send_by_rows_));
 }
 #ifdef ENABLE_IMU_DATA_PARSE
 inline void DestinationPointCloudRos::sendImuData(const std::shared_ptr<ImuData> & data)
 {
-  imu_pub_.publish(toRosMsg(data, frame_id_));
+  imu_pub_.publish(toRosMsg(data, imu_frame_id_));
 }
 #endif
 }  // namespace lidar
@@ -443,7 +447,8 @@ private:
 #ifdef ENABLE_IMU_DATA_PARSE
   rclcpp::Publisher<sensor_msgs::msg::Imu>::SharedPtr imu_pub_;
 #endif
-  std::string frame_id_;
+  std::string lidar_frame_id_;
+  std::string imu_frame_id_;
   bool send_by_rows_;
 };
 
@@ -457,8 +462,11 @@ inline void DestinationPointCloudRos::init(const YAML::Node& config)
   if (dense_points)
     send_by_rows_ = false;
 
-  yamlRead<std::string>(config["ros"], 
-      "ros_frame_id", frame_id_, "rslidar");
+  yamlRead<std::string>(config["ros"], "ros_lidar_frame_id", lidar_frame_id_, "rslidar");
+
+#ifdef ENABLE_IMU_DATA_PARSE
+  yamlRead<std::string>(config["ros"], "ros_imu_frame_id", imu_frame_id_, "rslidar");
+#endif
 
   std::string ros_send_topic;
   yamlRead<std::string>(config["ros"], 
@@ -486,12 +494,12 @@ inline void DestinationPointCloudRos::init(const YAML::Node& config)
 
 inline void DestinationPointCloudRos::sendPointCloud(const LidarPointCloudMsg& msg)
 {
-  pub_->publish(toRosMsg(msg, frame_id_, send_by_rows_));
+  pub_->publish(toRosMsg(msg, lidar_frame_id_, send_by_rows_));
 }
 #ifdef ENABLE_IMU_DATA_PARSE
 inline void DestinationPointCloudRos::sendImuData(const std::shared_ptr<ImuData> & data)
 {
-  imu_pub_->publish(toRosMsg(data, frame_id_));
+  imu_pub_->publish(toRosMsg(data, imu_frame_id_));
 }
 #endif
 }  // namespace lidar

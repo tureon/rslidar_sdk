@@ -36,7 +36,9 @@ lidar:
       pcap_path: /home/robosense/lidar.pcap #The path of pcap file
 
     ros:
-      ros_frame_id: rslidar                           #Frame id of packet message and point cloud message
+      ros_lidar_frame_id: airy_lidar                  #Frame id of point cloud message
+      ros_imu_frame_id: airy_imu                      #Frame id of IMU message
+      ros_packet_frame_id: airy_packet                #Frame id of packet message (e.g. factory calibration packets)
       ros_recv_packet_topic: /rslidar_packets          #Topic used to receive lidar packets from ROS
       ros_send_packet_topic: /rslidar_packets          #Topic used to send lidar packets through ROS
       ros_send_imu_data_topic: /rslidar_imu_data         #Topic used to send imu data through ROS
