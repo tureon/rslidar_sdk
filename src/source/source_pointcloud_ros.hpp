@@ -33,13 +33,13 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #pragma once
 
 #include "source/source.hpp"
+#include <Eigen/Geometry>
 
 #ifdef ROS_FOUND
 #include <ros/ros.h>
 #include <sensor_msgs/point_cloud2_iterator.h>
 #ifdef ENABLE_IMU_DATA_PARSE
   #include "sensor_msgs/Imu.h"
-  #include <Eigen/Geometry>
 #endif
 namespace robosense
 {
