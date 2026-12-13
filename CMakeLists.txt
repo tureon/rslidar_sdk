@@ -7,11 +7,12 @@ project(rslidar_sdk)
 #=======================================
 set(POINT_TYPE XYZI)
 
+find_package(Eigen3 REQUIRED)
+include_directories(${EIGEN3_INCLUDE_DIR})
+
 option(ENABLE_TRANSFORM "Enable transform functions" OFF)
 if(${ENABLE_TRANSFORM})
   add_definitions("-DENABLE_TRANSFORM")
-  find_package(Eigen3 REQUIRED)
-  include_directories(${EIGEN3_INCLUDE_DIR})
 endif(${ENABLE_TRANSFORM})
 
 option(ENABLE_EPOLL_RECEIVE "Receive packets with epoll() instead of select()" OFF)

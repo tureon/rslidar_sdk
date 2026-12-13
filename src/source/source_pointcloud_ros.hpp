@@ -39,6 +39,7 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <sensor_msgs/point_cloud2_iterator.h>
 #ifdef ENABLE_IMU_DATA_PARSE
   #include "sensor_msgs/Imu.h"
+  #include <Eigen/Geometry>
 #endif
 namespace robosense
 {
@@ -234,6 +235,20 @@ inline void DestinationPointCloudRos::init(const YAML::Node& config)
   yamlRead<std::string>(config["ros"], "ros_imu_frame_id", imu_frame_id_, "rslidar");
   yamlRead<double>(config["ros"], "accel_scale", accel_scale_, 1.0);
   yamlRead<double>(config["ros"], "gyro_scale", gyro_scale_, 1.0);
+  yamlRead<bool>(config["ros"], "imu_transform", imu_transform_, false);
+
+  if (imu_transform_)
+  {
+      const auto extrinsic = config["ros"]["imu_extrinsic"];
+      const auto q = extrinsic["quaternion"];
+
+      imu_rotation_ = Eigen::Quaterniond(
+          q["w"].as<double>(),
+          q["x"].as<double>(),
+          q["y"].as<double>(),
+          q["z"].as<double>()
+      ).normalized().toRotationMatrix();
+  }
 #endif
 
   std::string ros_send_topic;
@@ -259,7 +274,34 @@ inline void DestinationPointCloudRos::sendPointCloud(const LidarPointCloudMsg& m
 #ifdef ENABLE_IMU_DATA_PARSE
 inline void DestinationPointCloudRos::sendImuData(const std::shared_ptr<ImuData> & data)
 {
-  imu_pub_.publish(toRosMsg(data, imu_frame_id_, accel_scale_, gyro_scale_));
+  auto msg = toRosMsg(
+        data, imu_frame_id_, accel_scale_, gyro_scale_);
+
+    if (imu_transform_)
+    {
+        const Eigen::Vector3d acc = imu_rotation_ * Eigen::Vector3d(
+            msg.linear_acceleration.x,
+            msg.linear_acceleration.y,
+            msg.linear_acceleration.z);
+
+        const Eigen::Vector3d gyro = imu_rotation_ * Eigen::Vector3d(
+            msg.angular_velocity.x,
+            msg.angular_velocity.y,
+            msg.angular_velocity.z);
+
+        msg.linear_acceleration.x = acc.x();
+        msg.linear_acceleration.y = acc.y();
+        msg.linear_acceleration.z = acc.z();
+
+        msg.angular_velocity.x = gyro.x();
+        msg.angular_velocity.y = gyro.y();
+        msg.angular_velocity.z = gyro.z();
+
+        msg.orientation.w = 1.0;
+        msg.orientation_covariance[0] = -1.0;
+    }
+
+    imu_pub_->publish(msg);
 }
 #endif
 }  // namespace lidar
@@ -452,6 +494,8 @@ private:
   rclcpp::Publisher<sensor_msgs::msg::Imu>::SharedPtr imu_pub_;
   double accel_scale_ = 1.0;
   double gyro_scale_ = 1.0;
+  bool imu_transform_ = false;
+  Eigen::Matrix3d imu_rotation_ = Eigen::Matrix3d::Identity();
 #endif
   std::string lidar_frame_id_;
   std::string imu_frame_id_;
@@ -474,6 +518,20 @@ inline void DestinationPointCloudRos::init(const YAML::Node& config)
   yamlRead<std::string>(config["ros"], "ros_imu_frame_id", imu_frame_id_, "rslidar");
   yamlRead<double>(config["ros"], "accel_scale", accel_scale_, 1.0);
   yamlRead<double>(config["ros"], "gyro_scale", gyro_scale_, 1.0);
+  yamlRead<bool>(config["ros"], "imu_transform", imu_transform_, false);
+
+  if (imu_transform_)
+  {
+      const auto extrinsic = config["ros"]["imu_extrinsic"];
+      const auto q = extrinsic["quaternion"];
+
+      imu_rotation_ = Eigen::Quaterniond(
+          q["w"].as<double>(),
+          q["x"].as<double>(),
+          q["y"].as<double>(),
+          q["z"].as<double>()
+      ).normalized().toRotationMatrix();
+  }
 #endif
 
   std::string ros_send_topic;
@@ -507,7 +565,34 @@ inline void DestinationPointCloudRos::sendPointCloud(const LidarPointCloudMsg& m
 #ifdef ENABLE_IMU_DATA_PARSE
 inline void DestinationPointCloudRos::sendImuData(const std::shared_ptr<ImuData> & data)
 {
-  imu_pub_->publish(toRosMsg(data, imu_frame_id_, accel_scale_, gyro_scale_));
+  auto msg = toRosMsg(
+        data, imu_frame_id_, accel_scale_, gyro_scale_);
+
+    if (imu_transform_)
+    {
+        const Eigen::Vector3d acc = imu_rotation_ * Eigen::Vector3d(
+            msg.linear_acceleration.x,
+            msg.linear_acceleration.y,
+            msg.linear_acceleration.z);
+
+        const Eigen::Vector3d gyro = imu_rotation_ * Eigen::Vector3d(
+            msg.angular_velocity.x,
+            msg.angular_velocity.y,
+            msg.angular_velocity.z);
+
+        msg.linear_acceleration.x = acc.x();
+        msg.linear_acceleration.y = acc.y();
+        msg.linear_acceleration.z = acc.z();
+
+        msg.angular_velocity.x = gyro.x();
+        msg.angular_velocity.y = gyro.y();
+        msg.angular_velocity.z = gyro.z();
+
+        msg.orientation.w = 1.0;
+        msg.orientation_covariance[0] = -1.0;
+    }
+
+    imu_pub_->publish(msg);
 }
 #endif
 }  // namespace lidar

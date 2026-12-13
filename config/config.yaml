@@ -37,7 +37,7 @@ lidar:
 
     ros:
       ros_lidar_frame_id: airy_lidar                  #Frame id of point cloud message
-      ros_imu_frame_id: airy_imu                      #Frame id of IMU message
+      ros_imu_frame_id: sensor                      #Frame id of IMU message
       ros_packet_frame_id: airy_packet                #Frame id of packet message (e.g. factory calibration packets)
       ros_recv_packet_topic: /rslidar_packets          #Topic used to receive lidar packets from ROS
       ros_send_packet_topic: /rslidar_packets          #Topic used to send lidar packets through ROS
@@ -46,3 +46,10 @@ lidar:
       gyro_scale: 1.0
       ros_send_point_cloud_topic: /rslidar_points      #Topic used to send point cloud through ROS
       ros_queue_length: 200                            #Topic QoS history depth
+      imu_transform: true
+      imu_extrinsic:
+        quaternion:
+          x: -0.703730702
+          y: 0.710459530
+          z: -0.001070329
+          w: 0.003040831
