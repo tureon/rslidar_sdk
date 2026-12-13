@@ -232,6 +232,8 @@ inline void DestinationPointCloudRos::init(const YAML::Node& config)
 
 #ifdef ENABLE_IMU_DATA_PARSE
   yamlRead<std::string>(config["ros"], "ros_imu_frame_id", imu_frame_id_, "rslidar");
+  yamlRead<double>(config["ros"], "accel_scale", accel_scale_, 1.0);
+  yamlRead<double>(config["ros"], "gyro_scale", gyro_scale_, 1.0);
 #endif
 
   std::string ros_send_topic;
@@ -257,7 +259,7 @@ inline void DestinationPointCloudRos::sendPointCloud(const LidarPointCloudMsg& m
 #ifdef ENABLE_IMU_DATA_PARSE
 inline void DestinationPointCloudRos::sendImuData(const std::shared_ptr<ImuData> & data)
 {
-  imu_pub_.publish(toRosMsg(data, imu_frame_id_));
+  imu_pub_.publish(toRosMsg(data, imu_frame_id_, accel_scale_, gyro_scale_));
 }
 #endif
 }  // namespace lidar
@@ -413,20 +415,22 @@ inline sensor_msgs::msg::PointCloud2 toRosMsg(const LidarPointCloudMsg& rs_msg, 
   return ros_msg;
 }
 #ifdef ENABLE_IMU_DATA_PARSE
-sensor_msgs::msg::Imu toRosMsg(const std::shared_ptr<ImuData>& data, const std::string& frame_id)
+sensor_msgs::msg::Imu toRosMsg(const std::shared_ptr<ImuData>& data, const std::string& frame_id,
+    double accel_scale,
+    double gyro_scale)
 {
   sensor_msgs::msg::Imu imu_msg;
 
   imu_msg.header.stamp = rclcpp::Time(static_cast<uint64_t>(data->timestamp * 1e9));
   imu_msg.header.frame_id = frame_id;
   // Set IMU data
-  imu_msg.angular_velocity.x = data->angular_velocity_x;
-  imu_msg.angular_velocity.y = data->angular_velocity_y;
-  imu_msg.angular_velocity.z = data->angular_velocity_z;
+  imu_msg.angular_velocity.x = data->angular_velocity_x * gyro_scale;
+  imu_msg.angular_velocity.y = data->angular_velocity_y * gyro_scale;
+  imu_msg.angular_velocity.z = data->angular_velocity_z * gyro_scale;
 
-  imu_msg.linear_acceleration.x = data->linear_acceleration_x;
-  imu_msg.linear_acceleration.y = data->linear_acceleration_y;
-  imu_msg.linear_acceleration.z = data->linear_acceleration_z;
+  imu_msg.linear_acceleration.x = data->linear_acceleration_x * accel_scale;
+  imu_msg.linear_acceleration.y = data->linear_acceleration_y * accel_scale;
+  imu_msg.linear_acceleration.z = data->linear_acceleration_z * accel_scale;
   return imu_msg;
 }
 #endif
@@ -446,6 +450,8 @@ private:
   rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr pub_;
 #ifdef ENABLE_IMU_DATA_PARSE
   rclcpp::Publisher<sensor_msgs::msg::Imu>::SharedPtr imu_pub_;
+  double accel_scale_ = 1.0;
+  double gyro_scale_ = 1.0;
 #endif
   std::string lidar_frame_id_;
   std::string imu_frame_id_;
@@ -466,6 +472,8 @@ inline void DestinationPointCloudRos::init(const YAML::Node& config)
 
 #ifdef ENABLE_IMU_DATA_PARSE
   yamlRead<std::string>(config["ros"], "ros_imu_frame_id", imu_frame_id_, "rslidar");
+  yamlRead<double>(config["ros"], "accel_scale", accel_scale_, 1.0);
+  yamlRead<double>(config["ros"], "gyro_scale", gyro_scale_, 1.0);
 #endif
 
   std::string ros_send_topic;
@@ -499,7 +507,7 @@ inline void DestinationPointCloudRos::sendPointCloud(const LidarPointCloudMsg& m
 #ifdef ENABLE_IMU_DATA_PARSE
 inline void DestinationPointCloudRos::sendImuData(const std::shared_ptr<ImuData> & data)
 {
-  imu_pub_->publish(toRosMsg(data, imu_frame_id_));
+  imu_pub_->publish(toRosMsg(data, imu_frame_id_, accel_scale_, gyro_scale_));
 }
 #endif
 }  // namespace lidar
