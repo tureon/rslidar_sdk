@@ -8,7 +8,6 @@ project(rslidar_sdk)
 set(POINT_TYPE XYZI)
 
 find_package(Eigen3 REQUIRED)
-include_directories(${EIGEN3_INCLUDE_DIR})
 
 option(ENABLE_TRANSFORM "Enable transform functions" OFF)
 if(${ENABLE_TRANSFORM})
@@ -171,7 +170,8 @@ add_executable(rslidar_sdk_node
 
 target_link_libraries(rslidar_sdk_node                   
                       ${YAML_CPP_LIBRARIES}
-                      ${rs_driver_LIBRARIES})
+                      ${rs_driver_LIBRARIES}
+                      Eigen3::Eigen)
 
 #Ros#
 if(roscpp_FOUND)
